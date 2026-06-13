@@ -664,6 +664,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
     {
         if (_options.Mode == CopilotClientMode.Empty)
         {
+            config.EnableExperimentalMode ??= false;
             config.EnableSessionTelemetry ??= false;
             config.SkipEmbeddingRetrieval ??= true;
             config.EmbeddingCacheStorage ??= EmbeddingCacheStorageMode.InMemory;
@@ -896,6 +897,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                 toolFilter.ExcludedTools,
                 config.Provider,
                 config.EnableSessionTelemetry,
+                config.EnableExperimentalMode,
                 config.OnPermissionRequest != null ? true : null,
                 config.OnUserInputRequest != null ? true : null,
                 config.OnExitPlanModeRequest != null ? true : null,
@@ -1091,6 +1093,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                 toolFilter.ExcludedTools,
                 config.Provider,
                 config.EnableSessionTelemetry,
+                config.EnableExperimentalMode,
                 config.OnPermissionRequest != null ? true : null,
                 config.OnUserInputRequest != null ? true : null,
                 config.OnExitPlanModeRequest != null ? true : null,
@@ -2283,6 +2286,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
         IList<string>? ExcludedTools,
         ProviderConfig? Provider,
         bool? EnableSessionTelemetry,
+        bool? IsExperimentalMode,
         bool? RequestPermission,
         bool? RequestUserInput,
         bool? RequestExitPlanMode,
@@ -2372,6 +2376,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
         IList<string>? ExcludedTools,
         ProviderConfig? Provider,
         bool? EnableSessionTelemetry,
+        bool? IsExperimentalMode,
         bool? RequestPermission,
         bool? RequestUserInput,
         bool? RequestExitPlanMode,
