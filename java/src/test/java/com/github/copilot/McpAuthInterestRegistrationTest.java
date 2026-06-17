@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.github.copilot.generated.McpOauthRequiredEvent;
 import com.github.copilot.rpc.CloudSessionOptions;
 import com.github.copilot.rpc.CloudSessionRepository;
 import com.github.copilot.rpc.CopilotClientOptions;
@@ -29,6 +30,47 @@ import com.github.copilot.rpc.SessionConfig;
 class McpAuthInterestRegistrationTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    @Test
+    void mcpOauthRequiredEventExposesOptionalResourceMetadata() throws Exception {
+        var event = MAPPER.readValue("""
+                {
+                  "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+                  "timestamp": "2026-03-15T21:26:54.987Z",
+                  "parentId": null,
+                  "type": "mcp.oauth_required",
+                  "data": {
+                    "requestId": "oauth-request",
+                    "serverName": "oauth-server",
+                    "serverUrl": "https://example.com/mcp",
+                    "wwwAuthenticateParams": {
+                      "resourceMetadataUrl": "https://example.com/.well-known/oauth-protected-resource"
+                    },
+                    "resourceMetadata": "{\\"resource\\":\\"https://example.com/mcp\\"}"
+                  }
+                }
+                """, McpOauthRequiredEvent.class);
+
+        assertEquals("{\"resource\":\"https://example.com/mcp\"}", event.getData().resourceMetadata());
+        assertNotNull(event.getData().wwwAuthenticateParams());
+
+        var withoutMetadata = MAPPER.readValue("""
+                {
+                  "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+                  "timestamp": "2026-03-15T21:26:54.987Z",
+                  "parentId": null,
+                  "type": "mcp.oauth_required",
+                  "data": {
+                    "requestId": "oauth-request",
+                    "serverName": "oauth-server",
+                    "serverUrl": "https://example.com/mcp"
+                  }
+                }
+                """, McpOauthRequiredEvent.class);
+
+        assertNull(withoutMetadata.getData().resourceMetadata());
+        assertNull(withoutMetadata.getData().wwwAuthenticateParams());
+    }
 
     @Test
     void createSessionRegistersMcpAuthInterestOnlyWhenHandlerConfigured() throws Exception {

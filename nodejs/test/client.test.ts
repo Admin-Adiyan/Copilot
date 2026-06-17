@@ -26,17 +26,21 @@ describe("CopilotClient", () => {
 
     it("responds to MCP OAuth requests with host token data", async () => {
         const sendRequest = vi.fn(async () => ({ success: true }));
+        let observedRequest: any;
         const session = new CopilotSession(
             "session-1",
             { sendRequest } as any,
             undefined,
             undefined,
             {
-                mcpAuthHandler: async () => ({
-                    accessToken: "host-token",
-                    tokenType: "Bearer",
-                    expiresIn: 3600,
-                }),
+                mcpAuthHandler: async (request) => {
+                    observedRequest = request;
+                    return {
+                        accessToken: "host-token",
+                        tokenType: "Bearer",
+                        expiresIn: 3600,
+                    };
+                },
             }
         );
 
@@ -47,8 +51,10 @@ describe("CopilotClient", () => {
             wwwAuthenticateParams: {
                 resourceMetadataUrl: "https://example.com/.well-known/oauth-protected-resource",
             },
+            resourceMetadata: '{"resource":"https://example.com/mcp"}',
         });
 
+        expect(observedRequest.resourceMetadata).toBe('{"resource":"https://example.com/mcp"}');
         expect(sendRequest).toHaveBeenCalledWith("session.mcp.oauth.handlePendingRequest", {
             sessionId: "session-1",
             requestId: "oauth-request",
@@ -59,6 +65,31 @@ describe("CopilotClient", () => {
                 expiresIn: 3600,
             },
         });
+    });
+
+    it("passes MCP OAuth requests through when optional metadata is absent", async () => {
+        let observedRequest: any;
+        const session = new CopilotSession(
+            "session-1",
+            { sendRequest: vi.fn(async () => ({ success: true })) } as any,
+            undefined,
+            undefined,
+            {
+                mcpAuthHandler: async (request) => {
+                    observedRequest = request;
+                    return { kind: "cancelled" };
+                },
+            }
+        );
+
+        await (session as any)._executeMcpAuthAndRespond({
+            requestId: "oauth-request",
+            serverName: "oauth-server",
+            serverUrl: "https://example.com/mcp",
+        });
+
+        expect(observedRequest.resourceMetadata).toBeUndefined();
+        expect(observedRequest.wwwAuthenticateParams).toBeUndefined();
     });
 
     it("registers interest in MCP OAuth required events after create when an auth handler is configured", async () => {

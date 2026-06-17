@@ -118,7 +118,9 @@ func TestSession_MCPAuthRequestSendsHostToken(t *testing.T) {
 		client:    client,
 		RPC:       rpc.NewSessionRPC(client, "session-1"),
 	}
+	var observedRequest MCPAuthRequest
 	session.registerMCPAuthHandler(func(request MCPAuthRequest, invocation MCPAuthInvocation) (*MCPAuthResult, error) {
+		observedRequest = request
 		if invocation.SessionID != "session-1" {
 			t.Fatalf("expected invocation session-1, got %s", invocation.SessionID)
 		}
@@ -134,7 +136,19 @@ func TestSession_MCPAuthRequestSendsHostToken(t *testing.T) {
 			},
 		}, nil
 	})
-	session.handleMCPAuthRequest(MCPAuthRequest{RequestID: "oauth-request"})
+	session.handleMCPAuthRequest(MCPAuthRequest{
+		RequestID:        "oauth-request",
+		ResourceMetadata: `{"resource":"https://example.com/mcp"}`,
+		WwwAuthenticateParams: &MCPAuthWwwAuthenticateParams{
+			ResourceMetadataURL: "https://example.com/.well-known/oauth-protected-resource",
+		},
+	})
+	if observedRequest.ResourceMetadata != `{"resource":"https://example.com/mcp"}` {
+		t.Fatalf("expected resource metadata to be propagated, got %q", observedRequest.ResourceMetadata)
+	}
+	if observedRequest.WwwAuthenticateParams == nil {
+		t.Fatal("expected WWW-Authenticate params to be propagated")
+	}
 
 	select {
 	case params := <-paramsCh:
@@ -161,6 +175,52 @@ func TestSession_MCPAuthRequestSendsHostToken(t *testing.T) {
 		t.Fatal(err)
 	case <-time.After(2 * time.Second):
 		t.Fatal("timed out waiting for MCP OAuth request")
+	}
+}
+
+func TestMCPAuthRequestAllowsMissingOptionalMetadata(t *testing.T) {
+	request := MCPAuthRequest{RequestID: "oauth-request"}
+	if request.ResourceMetadata != "" {
+		t.Fatalf("expected no resource metadata, got %q", request.ResourceMetadata)
+	}
+	if request.WwwAuthenticateParams != nil {
+		t.Fatalf("expected no WWW-Authenticate params, got %#v", request.WwwAuthenticateParams)
+	}
+}
+
+func TestMCPOauthRequiredDataAllowsOptionalMetadata(t *testing.T) {
+	var withMetadata rpc.MCPOauthRequiredData
+	if err := json.Unmarshal([]byte(`{
+		"requestId": "oauth-request",
+		"serverName": "oauth-server",
+		"serverUrl": "https://example.com/mcp",
+		"wwwAuthenticateParams": {
+			"resourceMetadataUrl": "https://example.com/.well-known/oauth-protected-resource"
+		},
+		"resourceMetadata": "{\"resource\":\"https://example.com/mcp\"}"
+	}`), &withMetadata); err != nil {
+		t.Fatal(err)
+	}
+	if withMetadata.ResourceMetadata == nil || *withMetadata.ResourceMetadata != `{"resource":"https://example.com/mcp"}` {
+		t.Fatalf("expected resource metadata, got %#v", withMetadata.ResourceMetadata)
+	}
+	if withMetadata.WwwAuthenticateParams == nil {
+		t.Fatal("expected WWW-Authenticate params")
+	}
+
+	var withoutMetadata rpc.MCPOauthRequiredData
+	if err := json.Unmarshal([]byte(`{
+		"requestId": "oauth-request",
+		"serverName": "oauth-server",
+		"serverUrl": "https://example.com/mcp"
+	}`), &withoutMetadata); err != nil {
+		t.Fatal(err)
+	}
+	if withoutMetadata.ResourceMetadata != nil {
+		t.Fatalf("expected no resource metadata, got %#v", withoutMetadata.ResourceMetadata)
+	}
+	if withoutMetadata.WwwAuthenticateParams != nil {
+		t.Fatalf("expected no WWW-Authenticate params, got %#v", withoutMetadata.WwwAuthenticateParams)
 	}
 }
 

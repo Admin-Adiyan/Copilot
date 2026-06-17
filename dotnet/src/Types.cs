@@ -1141,9 +1141,11 @@ public sealed class McpAuthContext
     /// <summary>URL of the MCP server that requires OAuth.</summary>
     public string ServerUrl { get; set; } = string.Empty;
 
-    /// <summary>Parsed WWW-Authenticate parameters from the MCP server.</summary>
-    public McpOauthRequiredWwwAuthenticateParams WwwAuthenticateParams { get; set; } =
-        new() { ResourceMetadataUrl = string.Empty };
+    /// <summary>Parsed WWW-Authenticate parameters from the MCP server, if available.</summary>
+    public McpOauthRequiredWwwAuthenticateParams? WwwAuthenticateParams { get; set; }
+
+    /// <summary>Raw RFC 9728 protected-resource metadata JSON fetched by the runtime, if available.</summary>
+    public string? ResourceMetadata { get; set; }
 
     /// <summary>Static OAuth client configuration, if the server specifies one.</summary>
     public McpOauthRequiredStaticClientConfig? StaticClientConfig { get; set; }

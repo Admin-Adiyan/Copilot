@@ -338,7 +338,8 @@ type MCPAuthRequest struct {
 	RequestID             string                       `json:"requestId"`
 	ServerName            string                       `json:"serverName"`
 	ServerURL             string                       `json:"serverUrl"`
-	WwwAuthenticateParams MCPAuthWwwAuthenticateParams `json:"wwwAuthenticateParams"`
+	WwwAuthenticateParams *MCPAuthWwwAuthenticateParams `json:"wwwAuthenticateParams,omitempty"`
+	ResourceMetadata      string                        `json:"resourceMetadata,omitempty"`
 	StaticClientConfig    *MCPAuthStaticClientConfig   `json:"staticClientConfig,omitempty"`
 }
 

@@ -665,6 +665,7 @@ public sealed partial class CopilotSession : IAsyncDisposable
                             ServerName = data.ServerName,
                             ServerUrl = data.ServerUrl,
                             WwwAuthenticateParams = data.WwwAuthenticateParams,
+                            ResourceMetadata = data.ResourceMetadata,
                             StaticClientConfig = data.StaticClientConfig
                         }, handler);
                         break;

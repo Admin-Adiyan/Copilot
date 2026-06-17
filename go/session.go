@@ -1377,24 +1377,30 @@ func (s *Session) handleBroadcastEvent(event SessionEvent) {
 				PublicClient: d.StaticClientConfig.PublicClient,
 			}
 		}
-		var scope, oauthError string
-		if d.WwwAuthenticateParams.Scope != nil {
-			scope = *d.WwwAuthenticateParams.Scope
-		}
-		if d.WwwAuthenticateParams.Error != nil {
-			oauthError = *d.WwwAuthenticateParams.Error
-		}
-		s.handleMCPAuthRequest(MCPAuthRequest{
+		request := MCPAuthRequest{
 			RequestID:  d.RequestID,
 			ServerName: d.ServerName,
 			ServerURL:  d.ServerURL,
-			WwwAuthenticateParams: MCPAuthWwwAuthenticateParams{
+			StaticClientConfig: staticClientConfig,
+		}
+		if d.ResourceMetadata != nil {
+			request.ResourceMetadata = *d.ResourceMetadata
+		}
+		if d.WwwAuthenticateParams != nil {
+			var scope, oauthError string
+			if d.WwwAuthenticateParams.Scope != nil {
+				scope = *d.WwwAuthenticateParams.Scope
+			}
+			if d.WwwAuthenticateParams.Error != nil {
+				oauthError = *d.WwwAuthenticateParams.Error
+			}
+			request.WwwAuthenticateParams = &MCPAuthWwwAuthenticateParams{
 				ResourceMetadataURL: d.WwwAuthenticateParams.ResourceMetadataURL,
 				Scope:               scope,
 				Error:               oauthError,
-			},
-			StaticClientConfig: staticClientConfig,
-		})
+			}
+		}
+		s.handleMCPAuthRequest(request)
 
 	case *CommandExecuteData:
 		s.executeCommandAndRespond(d.RequestID, d.CommandName, d.Command, d.Args)

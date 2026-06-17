@@ -1972,7 +1972,7 @@ async fn handle_notification(
             };
             let Some(mcp_auth_handler) = handlers.mcp_auth.clone() else {
                 warn!(
-                    session_id = %sid,
+                    session_id = %session_id,
                     request_id = %request_id,
                     "received MCP OAuth request without a registered MCP auth handler"
                 );
@@ -1990,6 +1990,7 @@ async fn handle_notification(
                 server_name: data.server_name,
                 server_url: data.server_url,
                 www_authenticate_params: data.www_authenticate_params,
+                resource_metadata: data.resource_metadata,
                 static_client_config: data.static_client_config,
             };
             let client = client.clone();

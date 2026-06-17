@@ -16,7 +16,7 @@ use github_copilot_sdk::rpc::{
     CanvasInstanceAvailability, CanvasProviderInvokeActionRequest, CanvasProviderOpenRequest,
     CanvasProviderOpenResult, OpenCanvasInstance,
 };
-use github_copilot_sdk::session_events::ReasoningSummary;
+use github_copilot_sdk::session_events::{McpOauthRequiredData, ReasoningSummary};
 use github_copilot_sdk::types::{
     CloudSessionOptions, CloudSessionRepository, CommandContext, CommandDefinition, CommandHandler,
     DeliveryMode, ElicitationRequest, ElicitationResult, ExitPlanModeData, ExtensionInfo,
@@ -234,6 +234,34 @@ where
 fn rand_id() -> u64 {
     static COUNTER: AtomicUsize = AtomicUsize::new(0);
     COUNTER.fetch_add(1, Ordering::Relaxed) as u64
+}
+
+#[test]
+fn mcp_oauth_required_data_allows_optional_metadata() {
+    let with_metadata: McpOauthRequiredData = serde_json::from_value(serde_json::json!({
+        "requestId": "oauth-request",
+        "serverName": "oauth-server",
+        "serverUrl": "https://example.com/mcp",
+        "wwwAuthenticateParams": {
+            "resourceMetadataUrl": "https://example.com/.well-known/oauth-protected-resource"
+        },
+        "resourceMetadata": "{\"resource\":\"https://example.com/mcp\"}"
+    }))
+    .unwrap();
+    assert_eq!(
+        with_metadata.resource_metadata.as_deref(),
+        Some("{\"resource\":\"https://example.com/mcp\"}")
+    );
+    assert!(with_metadata.www_authenticate_params.is_some());
+
+    let without_metadata: McpOauthRequiredData = serde_json::from_value(serde_json::json!({
+        "requestId": "oauth-request",
+        "serverName": "oauth-server",
+        "serverUrl": "https://example.com/mcp"
+    }))
+    .unwrap();
+    assert!(without_metadata.resource_metadata.is_none());
+    assert!(without_metadata.www_authenticate_params.is_none());
 }
 
 fn requested_session_id(request: &Value) -> &str {

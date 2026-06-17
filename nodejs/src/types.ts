@@ -1636,7 +1636,9 @@ export interface McpAuthRequest {
     /** URL of the MCP server that requires OAuth. */
     serverUrl: string;
     /** Parsed WWW-Authenticate parameters from the MCP server. */
-    wwwAuthenticateParams: McpAuthWwwAuthenticateParams;
+    wwwAuthenticateParams?: McpAuthWwwAuthenticateParams;
+    /** Raw RFC 9728 protected-resource metadata JSON fetched by the runtime, if available. */
+    resourceMetadata?: string;
     /** Static OAuth client configuration, if the server specifies one. */
     staticClientConfig?: McpAuthStaticClientConfig;
 }

@@ -162,6 +162,7 @@ public class SessionEventSerializationTests
                     {
                         ResourceMetadataUrl = "https://example.com/.well-known/oauth-protected-resource",
                     },
+                    ResourceMetadata = """{"resource":"https://example.com/mcp"}""",
                 },
             },
             "mcp.oauth_required"
@@ -285,6 +286,11 @@ public class SessionEventSerializationTests
                         .GetProperty("staticClientConfig")
                         .GetProperty("grantType")
                         .GetString());
+                Assert.Equal(
+                    """{"resource":"https://example.com/mcp"}""",
+                    root.GetProperty("data")
+                        .GetProperty("resourceMetadata")
+                        .GetString());
                 break;
 
             case "assistant.message_start":
@@ -300,5 +306,28 @@ public class SessionEventSerializationTests
                         .GetString());
                 break;
         }
+    }
+
+    [Fact]
+    public void McpOauthRequiredData_Allows_Missing_Optional_Metadata()
+    {
+        const string json = """
+            {
+              "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+              "timestamp": "2026-03-15T21:26:54.987Z",
+              "parentId": null,
+              "type": "mcp.oauth_required",
+              "data": {
+                "requestId": "oauth-request",
+                "serverName": "oauth-server",
+                "serverUrl": "https://example.com/mcp"
+              }
+            }
+            """;
+
+        var authEvent = JsonSerializer.Deserialize<McpOauthRequiredEvent>(json);
+        Assert.NotNull(authEvent);
+        Assert.Null(authEvent.Data.WwwAuthenticateParams);
+        Assert.Null(authEvent.Data.ResourceMetadata);
     }
 }

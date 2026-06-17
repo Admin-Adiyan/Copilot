@@ -385,7 +385,8 @@ class McpAuthRequest(TypedDict, total=False):
     requestId: Required[str]
     serverName: Required[str]
     serverUrl: Required[str]
-    wwwAuthenticateParams: Required[McpAuthWwwAuthenticateParams]
+    wwwAuthenticateParams: McpAuthWwwAuthenticateParams
+    resourceMetadata: str
     staticClientConfig: McpAuthStaticClientConfig
 
 
@@ -1718,14 +1719,17 @@ class CopilotSession:
                     "requestId": data.request_id,
                     "serverName": data.server_name,
                     "serverUrl": data.server_url,
-                    "wwwAuthenticateParams": {
-                        "resourceMetadataUrl": data.www_authenticate_params.resource_metadata_url,
-                    },
                 }
-                if data.www_authenticate_params.scope is not None:
-                    request["wwwAuthenticateParams"]["scope"] = data.www_authenticate_params.scope
-                if data.www_authenticate_params.error is not None:
-                    request["wwwAuthenticateParams"]["error"] = data.www_authenticate_params.error
+                if data.www_authenticate_params is not None:
+                    request["wwwAuthenticateParams"] = {
+                        "resourceMetadataUrl": data.www_authenticate_params.resource_metadata_url,
+                    }
+                    if data.www_authenticate_params.scope is not None:
+                        request["wwwAuthenticateParams"]["scope"] = data.www_authenticate_params.scope
+                    if data.www_authenticate_params.error is not None:
+                        request["wwwAuthenticateParams"]["error"] = data.www_authenticate_params.error
+                if data.resource_metadata is not None:
+                    request["resourceMetadata"] = data.resource_metadata
                 if data.static_client_config is not None:
                     static_client_config: McpAuthStaticClientConfig = {
                         "clientId": data.static_client_config.client_id,

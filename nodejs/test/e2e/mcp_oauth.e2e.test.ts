@@ -62,6 +62,12 @@ describe("MCP OAuth host auth", async () => {
                 scope: "mcp.read",
                 error: "invalid_token",
             },
+            resourceMetadata: JSON.stringify({
+                resource: `${oauthServer.url}/mcp`,
+                authorization_servers: [oauthServer.url],
+                scopes_supported: ["mcp.read"],
+                bearer_methods_supported: ["header"],
+            }),
         });
 
         const requests = await oauthServer.requests();

@@ -346,12 +346,19 @@ class TestCreateSessionConfig:
                 return {}
 
             client._client.request = mock_request
-            session = await client.create_session(
-                on_permission_request=PermissionHandler.approve_all,
-                on_mcp_auth_request=lambda request: {
+            observed_request = None
+
+            def handle_mcp_auth_request(request):
+                nonlocal observed_request
+                observed_request = request
+                return {
                     "accessToken": "host-token",
                     "tokenType": "Bearer",
-                },
+                }
+
+            session = await client.create_session(
+                on_permission_request=PermissionHandler.approve_all,
+                on_mcp_auth_request=handle_mcp_auth_request,
             )
 
             session._dispatch_event(
@@ -363,6 +370,7 @@ class TestCreateSessionConfig:
                         www_authenticate_params=McpOauthRequiredWwwAuthenticateParams(
                             resource_metadata_url="https://example.com/.well-known/oauth-protected-resource"
                         ),
+                        resource_metadata='{"resource":"https://example.com/mcp"}',
                     ),
                     id="evt-1",
                     timestamp="2026-01-01T00:00:00Z",
@@ -377,6 +385,11 @@ class TestCreateSessionConfig:
                     break
                 await asyncio.sleep(0.005)
 
+            assert observed_request is not None
+            assert observed_request["resourceMetadata"] == '{"resource":"https://example.com/mcp"}'
+            assert observed_request["wwwAuthenticateParams"]["resourceMetadataUrl"] == (
+                "https://example.com/.well-known/oauth-protected-resource"
+            )
             assert captured == [
                 (
                     "session.mcp.oauth.handlePendingRequest",
@@ -391,6 +404,31 @@ class TestCreateSessionConfig:
                     },
                 )
             ]
+
+            observed_request = None
+            session._dispatch_event(
+                SessionEvent(
+                    data=McpOauthRequiredData(
+                        request_id="oauth-request-without-metadata",
+                        server_name="oauth-server",
+                        server_url="https://example.com/mcp",
+                    ),
+                    id="evt-2",
+                    timestamp="2026-01-01T00:00:00Z",
+                    type=SessionEventType.MCP_OAUTH_REQUIRED,
+                    ephemeral=True,
+                    parent_id=None,
+                )
+            )
+
+            for _ in range(200):
+                if observed_request is not None:
+                    break
+                await asyncio.sleep(0.005)
+
+            assert observed_request is not None
+            assert "resourceMetadata" not in observed_request
+            assert "wwwAuthenticateParams" not in observed_request
         finally:
             await client.force_stop()
 

@@ -856,7 +856,7 @@ public final class CopilotSession implements AutoCloseable {
                 return;
             }
             executeMcpAuthAndRespondAsync(new McpAuthRequest(sessionId, data.requestId(), data.serverName(),
-                    data.serverUrl(), data.wwwAuthenticateParams(), data.staticClientConfig()), handler);
+                    data.serverUrl(), data.wwwAuthenticateParams(), data.resourceMetadata(), data.staticClientConfig()), handler);
         } else if (event instanceof CommandExecuteEvent cmdEvent) {
             var data = cmdEvent.getData();
             if (data == null || data.requestId() == null || data.commandName() == null) {

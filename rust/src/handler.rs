@@ -171,8 +171,10 @@ pub struct McpAuthRequest {
     pub server_name: String,
     /// URL of the MCP server that requires OAuth.
     pub server_url: String,
-    /// Parsed WWW-Authenticate parameters from the MCP server.
-    pub www_authenticate_params: McpOauthRequiredWwwAuthenticateParams,
+    /// Parsed WWW-Authenticate parameters from the MCP server, if available.
+    pub www_authenticate_params: Option<McpOauthRequiredWwwAuthenticateParams>,
+    /// Raw RFC 9728 protected-resource metadata JSON fetched by the runtime, if available.
+    pub resource_metadata: Option<String>,
     /// Static OAuth client configuration, if the server specifies one.
     pub static_client_config: Option<McpOauthRequiredStaticClientConfig>,
 }

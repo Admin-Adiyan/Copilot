@@ -18,5 +18,6 @@ public record McpAuthRequest(
         String serverName,
         String serverUrl,
         McpOauthRequiredWwwAuthenticateParams wwwAuthenticateParams,
+        String resourceMetadata,
         McpOauthRequiredStaticClientConfig staticClientConfig) {
 }
