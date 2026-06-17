@@ -8,17 +8,30 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, onTestFinished } from "vitest";
 import type { CopilotSession, MCPServerConfig, McpAuthRequest } from "../../src/index.js";
-import { approveAll } from "../../src/index.js";
+import { approveAll, RuntimeConnection } from "../../src/index.js";
 import { createSdkTestContext } from "./harness/sdkTestContext.js";
 import { waitForCondition } from "./harness/sdkTestHelper.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const TEST_MCP_OAUTH_SERVER = resolve(__dirname, "../../../test/harness/test-mcp-oauth-server.mjs");
+const LOCAL_RUNTIME_DIR =
+    "/Users/roji/.copilot/repos/copilot-worktrees/copilot-agent-runtime/roji-ubiquitous-parakeet";
 const EXPECTED_TOKEN = "sdk-host-token";
 
 describe("MCP OAuth host auth", async () => {
-    const { copilotClient: client } = await createSdkTestContext();
+    const { copilotClient: client } = await createSdkTestContext({
+        copilotClientOptions: {
+            connection: RuntimeConnection.forStdio({
+                path: "/bin/sh",
+                args: [
+                    "-c",
+                    `cd ${JSON.stringify(LOCAL_RUNTIME_DIR)} && exec node --enable-source-maps --report-on-fatalerror dist-cli/index.js "$@"`,
+                    "copilot-local-runtime",
+                ],
+            }),
+        },
+    });
 
     it("should satisfy MCP OAuth using host-provided token", { timeout: 120_000 }, async () => {
         const oauthServer = await startOAuthMcpServer();
