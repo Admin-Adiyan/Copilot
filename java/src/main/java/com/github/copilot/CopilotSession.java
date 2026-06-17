@@ -856,7 +856,8 @@ public final class CopilotSession implements AutoCloseable {
                 return;
             }
             executeMcpAuthAndRespondAsync(new McpAuthRequest(sessionId, data.requestId(), data.serverName(),
-                    data.serverUrl(), data.wwwAuthenticateParams(), data.resourceMetadata(), data.staticClientConfig()), handler);
+                    data.serverUrl(), data.wwwAuthenticateParams(), data.resourceMetadata(), data.staticClientConfig()),
+                    handler);
         } else if (event instanceof CommandExecuteEvent cmdEvent) {
             var data = cmdEvent.getData();
             if (data == null || data.requestId() == null || data.commandName() == null) {
@@ -1053,7 +1054,7 @@ public final class CopilotSession implements AutoCloseable {
     private void sendMcpAuthResponse(String requestId, McpAuthResult result) {
         try {
             Object response;
-            if (result == null || result.cancelled() || result.token() == null) {
+            if (result == null || result.isCancelled() || result.token() == null) {
                 response = Map.of("kind", "cancelled");
             } else {
                 var token = result.token();
@@ -1071,8 +1072,8 @@ public final class CopilotSession implements AutoCloseable {
                 }
                 response = tokenResponse;
             }
-            getRpc().mcp.oauth
-                    .handlePendingRequest(new SessionMcpOauthHandlePendingRequestParams(sessionId, requestId, response));
+            getRpc().mcp.oauth.handlePendingRequest(
+                    new SessionMcpOauthHandlePendingRequestParams(sessionId, requestId, response));
         } catch (Exception e) {
             LOG.log(Level.WARNING, "Error sending MCP auth response for requestId=" + requestId, e);
         }

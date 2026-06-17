@@ -335,12 +335,12 @@ type MCPAuthStaticClientConfig struct {
 
 // MCPAuthRequest describes an MCP OAuth request that the SDK host can satisfy with a token.
 type MCPAuthRequest struct {
-	RequestID             string                       `json:"requestId"`
-	ServerName            string                       `json:"serverName"`
-	ServerURL             string                       `json:"serverUrl"`
+	RequestID             string                        `json:"requestId"`
+	ServerName            string                        `json:"serverName"`
+	ServerURL             string                        `json:"serverUrl"`
 	WwwAuthenticateParams *MCPAuthWwwAuthenticateParams `json:"wwwAuthenticateParams,omitempty"`
 	ResourceMetadata      string                        `json:"resourceMetadata,omitempty"`
-	StaticClientConfig    *MCPAuthStaticClientConfig   `json:"staticClientConfig,omitempty"`
+	StaticClientConfig    *MCPAuthStaticClientConfig    `json:"staticClientConfig,omitempty"`
 }
 
 // MCPAuthToken is host-provided OAuth token data for a pending MCP OAuth request.

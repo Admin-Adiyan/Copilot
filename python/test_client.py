@@ -348,7 +348,7 @@ class TestCreateSessionConfig:
             client._client.request = mock_request
             observed_request = None
 
-            def handle_mcp_auth_request(request):
+            def handle_mcp_auth_request(request, invocation):
                 nonlocal observed_request
                 observed_request = request
                 return {

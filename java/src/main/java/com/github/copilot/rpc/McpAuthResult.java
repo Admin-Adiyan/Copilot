@@ -9,7 +9,7 @@ package com.github.copilot.rpc;
  *
  * @since 1.0.0
  */
-public record McpAuthResult(boolean cancelled, McpAuthToken token) {
+public record McpAuthResult(boolean isCancelled, McpAuthToken token) {
     /**
      * Creates a token result.
      *

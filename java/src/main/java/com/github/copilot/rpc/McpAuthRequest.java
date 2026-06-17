@@ -12,12 +12,7 @@ import com.github.copilot.generated.McpOauthRequiredWwwAuthenticateParams;
  *
  * @since 1.0.0
  */
-public record McpAuthRequest(
-        String sessionId,
-        String requestId,
-        String serverName,
-        String serverUrl,
-        McpOauthRequiredWwwAuthenticateParams wwwAuthenticateParams,
-        String resourceMetadata,
+public record McpAuthRequest(String sessionId, String requestId, String serverName, String serverUrl,
+        McpOauthRequiredWwwAuthenticateParams wwwAuthenticateParams, String resourceMetadata,
         McpOauthRequiredStaticClientConfig staticClientConfig) {
 }

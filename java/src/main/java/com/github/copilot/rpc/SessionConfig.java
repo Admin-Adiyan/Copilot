@@ -690,8 +690,8 @@ public class SessionConfig {
     /**
      * Sets the MCP OAuth request handler.
      * <p>
-     * When provided, the SDK can satisfy MCP server OAuth requests with host-provided
-     * token data or cancellation.
+     * When provided, the SDK can satisfy MCP server OAuth requests with
+     * host-provided token data or cancellation.
      *
      * @param onMcpAuthRequest
      *            the handler

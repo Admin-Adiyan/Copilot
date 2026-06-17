@@ -33,52 +33,39 @@ class McpAuthInterestRegistrationTest {
 
     @Test
     void mcpOauthRequiredEventExposesOptionalResourceMetadata() throws Exception {
-        var event = MAPPER.readValue("""
+        var data = MAPPER.readValue("""
                 {
-                  "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-                  "timestamp": "2026-03-15T21:26:54.987Z",
-                  "parentId": null,
-                  "type": "mcp.oauth_required",
-                  "data": {
-                    "requestId": "oauth-request",
-                    "serverName": "oauth-server",
-                    "serverUrl": "https://example.com/mcp",
-                    "wwwAuthenticateParams": {
-                      "resourceMetadataUrl": "https://example.com/.well-known/oauth-protected-resource"
-                    },
-                    "resourceMetadata": "{\\"resource\\":\\"https://example.com/mcp\\"}"
-                  }
+                  "requestId": "oauth-request",
+                  "serverName": "oauth-server",
+                  "serverUrl": "https://example.com/mcp",
+                  "wwwAuthenticateParams": {
+                    "resourceMetadataUrl": "https://example.com/.well-known/oauth-protected-resource"
+                  },
+                  "resourceMetadata": "{\\"resource\\":\\"https://example.com/mcp\\"}"
                 }
-                """, McpOauthRequiredEvent.class);
+                """, McpOauthRequiredEvent.McpOauthRequiredEventData.class);
 
-        assertEquals("{\"resource\":\"https://example.com/mcp\"}", event.getData().resourceMetadata());
-        assertNotNull(event.getData().wwwAuthenticateParams());
+        assertEquals("{\"resource\":\"https://example.com/mcp\"}", data.resourceMetadata());
+        assertNotNull(data.wwwAuthenticateParams());
 
         var withoutMetadata = MAPPER.readValue("""
                 {
-                  "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-                  "timestamp": "2026-03-15T21:26:54.987Z",
-                  "parentId": null,
-                  "type": "mcp.oauth_required",
-                  "data": {
-                    "requestId": "oauth-request",
-                    "serverName": "oauth-server",
-                    "serverUrl": "https://example.com/mcp"
-                  }
+                  "requestId": "oauth-request",
+                  "serverName": "oauth-server",
+                  "serverUrl": "https://example.com/mcp"
                 }
-                """, McpOauthRequiredEvent.class);
+                """, McpOauthRequiredEvent.McpOauthRequiredEventData.class);
 
-        assertNull(withoutMetadata.getData().resourceMetadata());
-        assertNull(withoutMetadata.getData().wwwAuthenticateParams());
+        assertNull(withoutMetadata.resourceMetadata());
+        assertNull(withoutMetadata.wwwAuthenticateParams());
     }
 
     @Test
     void createSessionRegistersMcpAuthInterestOnlyWhenHandlerConfigured() throws Exception {
         try (var server = new RecordingRuntime();
                 var client = new CopilotClient(new CopilotClientOptions().setCliUrl(server.url()))) {
-            try (var session = client.createSession(new SessionConfig()
-                    .setOnPermissionRequest(PermissionHandler.APPROVE_ALL)
-                    .setOnEvent(event -> {
+            try (var session = client.createSession(
+                    new SessionConfig().setOnPermissionRequest(PermissionHandler.APPROVE_ALL).setOnEvent(event -> {
                     })).get()) {
                 assertNotNull(session);
             }
@@ -89,10 +76,11 @@ class McpAuthInterestRegistrationTest {
 
             server.clearRequests();
 
-            try (var session = client.createSession(new SessionConfig()
-                    .setOnPermissionRequest(PermissionHandler.APPROVE_ALL)
-                    .setOnMcpAuthRequest(request -> java.util.concurrent.CompletableFuture
-                            .completedFuture(McpAuthResult.cancelled()))).get()) {
+            try (var session = client
+                    .createSession(new SessionConfig().setOnPermissionRequest(PermissionHandler.APPROVE_ALL)
+                            .setOnMcpAuthRequest(request -> java.util.concurrent.CompletableFuture
+                                    .completedFuture(McpAuthResult.cancelled())))
+                    .get()) {
                 assertNotNull(session);
             }
 
@@ -107,23 +95,24 @@ class McpAuthInterestRegistrationTest {
     void cloudCreateSessionRegistersMcpAuthInterestAfterCreateOnlyWhenHandlerConfigured() throws Exception {
         try (var server = new RecordingRuntime();
                 var client = new CopilotClient(new CopilotClientOptions().setCliUrl(server.url()))) {
-            var cloud = new CloudSessionOptions()
-                    .setRepository(new CloudSessionRepository().setOwner("github").setName("copilot-sdk").setBranch("main"));
+            var cloud = new CloudSessionOptions().setRepository(
+                    new CloudSessionRepository().setOwner("github").setName("copilot-sdk").setBranch("main"));
 
-            try (var session = client.createSession(new SessionConfig()
-                    .setOnPermissionRequest(PermissionHandler.APPROVE_ALL)
-                    .setCloud(cloud)).get()) {
+            try (var session = client
+                    .createSession(
+                            new SessionConfig().setOnPermissionRequest(PermissionHandler.APPROVE_ALL).setCloud(cloud))
+                    .get()) {
                 assertNotNull(session);
             }
 
             assertNoMcpAuthInterest(server.requests());
             server.clearRequests();
 
-            try (var session = client.createSession(new SessionConfig()
-                    .setOnPermissionRequest(PermissionHandler.APPROVE_ALL)
-                    .setCloud(cloud)
-                    .setOnMcpAuthRequest(request -> java.util.concurrent.CompletableFuture
-                            .completedFuture(McpAuthResult.cancelled()))).get()) {
+            try (var session = client
+                    .createSession(new SessionConfig().setOnPermissionRequest(PermissionHandler.APPROVE_ALL)
+                            .setCloud(cloud).setOnMcpAuthRequest(request -> java.util.concurrent.CompletableFuture
+                                    .completedFuture(McpAuthResult.cancelled())))
+                    .get()) {
                 assertNotNull(session);
             }
 
@@ -139,8 +128,7 @@ class McpAuthInterestRegistrationTest {
         try (var server = new RecordingRuntime();
                 var client = new CopilotClient(new CopilotClientOptions().setCliUrl(server.url()))) {
             try (var session = client.resumeSession("session-without-auth", new ResumeSessionConfig()
-                    .setOnPermissionRequest(PermissionHandler.APPROVE_ALL)
-                    .setOnEvent(event -> {
+                    .setOnPermissionRequest(PermissionHandler.APPROVE_ALL).setOnEvent(event -> {
                     })).get()) {
                 assertNotNull(session);
             }
@@ -151,10 +139,11 @@ class McpAuthInterestRegistrationTest {
 
             server.clearRequests();
 
-            try (var session = client.resumeSession("session-with-auth", new ResumeSessionConfig()
-                    .setOnPermissionRequest(PermissionHandler.APPROVE_ALL)
-                    .setOnMcpAuthRequest(request -> java.util.concurrent.CompletableFuture
-                            .completedFuture(McpAuthResult.cancelled()))).get()) {
+            try (var session = client.resumeSession("session-with-auth",
+                    new ResumeSessionConfig().setOnPermissionRequest(PermissionHandler.APPROVE_ALL)
+                            .setOnMcpAuthRequest(request -> java.util.concurrent.CompletableFuture
+                                    .completedFuture(McpAuthResult.cancelled())))
+                    .get()) {
                 assertNotNull(session);
             }
 

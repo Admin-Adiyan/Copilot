@@ -1378,9 +1378,9 @@ func (s *Session) handleBroadcastEvent(event SessionEvent) {
 			}
 		}
 		request := MCPAuthRequest{
-			RequestID:  d.RequestID,
-			ServerName: d.ServerName,
-			ServerURL:  d.ServerURL,
+			RequestID:          d.RequestID,
+			ServerName:         d.ServerName,
+			ServerURL:          d.ServerURL,
 			StaticClientConfig: staticClientConfig,
 		}
 		if d.ResourceMetadata != nil {

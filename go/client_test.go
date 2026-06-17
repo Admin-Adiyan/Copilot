@@ -1324,12 +1324,12 @@ func TestClient_MCPAuthInterestRegistration(t *testing.T) {
 
 		session, err := client.CreateSession(t.Context(), &SessionConfig{
 			OnPermissionRequest: PermissionHandler.ApproveAll,
-			OnEvent:            func(SessionEvent) {},
+			OnEvent:             func(SessionEvent) {},
 		})
 		if err != nil {
 			t.Fatalf("CreateSession failed: %v", err)
 		}
-		defer session.Close()
+		defer session.Disconnect()
 
 		assertNoMCPAuthInterest(t, requests.snapshot())
 		assertRequestMethod(t, requests.snapshot(), "session.create")
@@ -1349,7 +1349,7 @@ func TestClient_MCPAuthInterestRegistration(t *testing.T) {
 		if err != nil {
 			t.Fatalf("CreateSession failed: %v", err)
 		}
-		defer session.Close()
+		defer session.Disconnect()
 
 		snapshot := requests.snapshot()
 		assertRequestMethod(t, snapshot, "session.eventLog.registerInterest")
@@ -1376,7 +1376,7 @@ func TestClient_MCPAuthInterestRegistration(t *testing.T) {
 		if err != nil {
 			t.Fatalf("CreateSession without auth failed: %v", err)
 		}
-		defer withoutAuth.Close()
+		defer withoutAuth.Disconnect()
 
 		assertNoMCPAuthInterest(t, requests.snapshot())
 		requests.clear()
@@ -1393,7 +1393,7 @@ func TestClient_MCPAuthInterestRegistration(t *testing.T) {
 		if err != nil {
 			t.Fatalf("CreateSession with auth failed: %v", err)
 		}
-		defer withAuth.Close()
+		defer withAuth.Disconnect()
 
 		snapshot := requests.snapshot()
 		if snapshot[0].Method != "session.create" {
@@ -1411,12 +1411,12 @@ func TestClient_MCPAuthInterestRegistration(t *testing.T) {
 
 		withoutAuth, err := client.ResumeSession(t.Context(), "session-without-auth", &ResumeSessionConfig{
 			OnPermissionRequest: PermissionHandler.ApproveAll,
-			OnEvent:            func(SessionEvent) {},
+			OnEvent:             func(SessionEvent) {},
 		})
 		if err != nil {
 			t.Fatalf("ResumeSession without auth failed: %v", err)
 		}
-		defer withoutAuth.Close()
+		defer withoutAuth.Disconnect()
 
 		assertNoMCPAuthInterest(t, requests.snapshot())
 		assertRequestMethod(t, requests.snapshot(), "session.resume")
@@ -1431,7 +1431,7 @@ func TestClient_MCPAuthInterestRegistration(t *testing.T) {
 		if err != nil {
 			t.Fatalf("ResumeSession with auth failed: %v", err)
 		}
-		defer withAuth.Close()
+		defer withAuth.Disconnect()
 
 		snapshot := requests.snapshot()
 		if snapshot[0].Method != "session.eventLog.registerInterest" {

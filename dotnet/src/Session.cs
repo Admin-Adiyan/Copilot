@@ -651,11 +651,13 @@ public sealed partial class CopilotSession : IAsyncDisposable
                         var handler = _mcpAuthHandler;
                         if (handler is null)
                         {
-                            _logger.LogWarning(
-                                "Received MCP OAuth request without a registered MCP auth handler. " +
-                                "SessionId={SessionId}, RequestId={RequestId}",
-                                SessionId,
-                                data.RequestId);
+                            if (_logger.IsEnabled(LogLevel.Warning))
+                            {
+                                _logger.LogWarning(
+                                    "Received MCP OAuth request without a registered MCP auth handler. SessionId={SessionId}, RequestId={RequestId}",
+                                    SessionId,
+                                    data.RequestId);
+                            }
                             return;
                         }
 

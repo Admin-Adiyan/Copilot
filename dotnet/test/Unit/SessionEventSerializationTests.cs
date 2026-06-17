@@ -325,8 +325,7 @@ public class SessionEventSerializationTests
             }
             """;
 
-        var authEvent = JsonSerializer.Deserialize<McpOauthRequiredEvent>(json);
-        Assert.NotNull(authEvent);
+        var authEvent = Assert.IsType<McpOauthRequiredEvent>(SessionEvent.FromJson(json));
         Assert.Null(authEvent.Data.WwwAuthenticateParams);
         Assert.Null(authEvent.Data.ResourceMetadata);
     }
