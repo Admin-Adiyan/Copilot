@@ -78,22 +78,4 @@ public final class SessionMcpOauthApi {
         return caller.invoke("session.mcp.oauth.login", _p, SessionMcpOauthLoginResult.class);
     }
 
-    /**
-     * SDK-safe MCP OAuth pending-request response.
-     * <p>
-     * Note: the {@code sessionId} field in the params record is overridden
-     * by the session-scoped wrapper; any value provided is ignored.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    public CompletableFuture<SessionMcpOauthHandlePendingRequestResult> handlePendingRequest(
-            SessionMcpOauthHandlePendingRequestParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.handlePendingRequest", _p,
-                SessionMcpOauthHandlePendingRequestResult.class);
-    }
-
 }
