@@ -849,14 +849,6 @@ func (c *Client) CreateSession(ctx context.Context, config *SessionConfig) (*Ses
 		}
 		session = s
 		registeredSessionID = localSessionID
-		if config.OnMCPAuthRequest != nil {
-			if _, err := c.client.Request(ctx, "session.eventLog.registerInterest", map[string]any{
-				"sessionId": localSessionID,
-				"eventType": "mcp.oauth_required",
-			}); err != nil {
-				return nil, err
-			}
-		}
 	}
 
 	// For the server-assigned (cloud) path, register the session
@@ -918,8 +910,7 @@ func (c *Client) CreateSession(ctx context.Context, config *SessionConfig) (*Ses
 		c.sessionsMux.Unlock()
 		return nil, fmt.Errorf("session.create returned sessionId %s but the caller requested %s", response.SessionID, localSessionID)
 	}
-	// Local IDs registered before create; server-assigned IDs can only register now.
-	if localSessionID == "" && config.OnMCPAuthRequest != nil {
+	if config.OnMCPAuthRequest != nil {
 		if _, err := c.client.Request(ctx, "session.eventLog.registerInterest", map[string]any{
 			"sessionId": session.SessionID,
 			"eventType": "mcp.oauth_required",

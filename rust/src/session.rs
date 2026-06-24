@@ -938,9 +938,6 @@ impl Client {
         {
             let channels = self.register_session(sid);
             *inline_stash.lock() = Some((sid.clone(), channels));
-            if has_mcp_auth_handler {
-                register_mcp_auth_interest(self, sid).await?;
-            }
             None
         } else {
             let client = self.clone();
@@ -1036,8 +1033,7 @@ impl Client {
             "Client::create_session local setup complete"
         );
         *capabilities.write() = create_result.capabilities.unwrap_or_default();
-        // Local IDs registered before create; server-assigned IDs can only register now.
-        if has_mcp_auth_handler && local_session_id.is_none() {
+        if has_mcp_auth_handler {
             register_mcp_auth_interest(self, &session_id).await?;
         }
 

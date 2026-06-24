@@ -1336,7 +1336,7 @@ func TestClient_MCPAuthInterestRegistration(t *testing.T) {
 		assertCreateRequestPermission(t, requests.snapshot())
 	})
 
-	t.Run("create registers MCP OAuth interest before local session create when auth handler is configured", func(t *testing.T) {
+	t.Run("create registers MCP OAuth interest after local session create when auth handler is configured", func(t *testing.T) {
 		client, requests, cleanup := newInMemoryClient(t)
 		defer cleanup()
 
@@ -1353,13 +1353,13 @@ func TestClient_MCPAuthInterestRegistration(t *testing.T) {
 
 		snapshot := requests.snapshot()
 		assertRequestMethod(t, snapshot, "session.eventLog.registerInterest")
-		if snapshot[0].Method != "session.eventLog.registerInterest" {
-			t.Fatalf("expected MCP auth interest before session.create, got %s", snapshot[0].Method)
+		if snapshot[0].Method != "session.create" {
+			t.Fatalf("expected session.create before MCP auth interest, got %s", snapshot[0].Method)
 		}
-		if snapshot[1].Method != "session.create" {
-			t.Fatalf("expected session.create after MCP auth interest, got %s", snapshot[1].Method)
+		if snapshot[1].Method != "session.eventLog.registerInterest" {
+			t.Fatalf("expected MCP auth interest after session.create, got %s", snapshot[1].Method)
 		}
-		assertMCPAuthInterest(t, snapshot[0])
+		assertMCPAuthInterest(t, snapshot[1])
 		assertCreateRequestPermission(t, snapshot)
 	})
 

@@ -311,6 +311,12 @@ async fn create_session_registers_mcp_auth_interest_only_with_handler() {
         }
     });
 
+    let create_req = read_framed(&mut server_read).await;
+    assert_eq!(create_req["method"], "session.create");
+    assert_eq!(create_req["params"]["requestPermission"], true);
+    let session_id = requested_session_id(&create_req).to_string();
+    server_respond_create(&mut server_write, &create_req, &session_id).await;
+
     let interest_req = read_framed(&mut server_read).await;
     assert_eq!(interest_req["method"], "session.eventLog.registerInterest");
     assert_eq!(interest_req["params"]["eventType"], "mcp.oauth_required");
@@ -326,11 +332,6 @@ async fn create_session_registers_mcp_auth_interest_only_with_handler() {
     )
     .await;
 
-    let create_req = read_framed(&mut server_read).await;
-    assert_eq!(create_req["method"], "session.create");
-    assert_eq!(create_req["params"]["requestPermission"], true);
-    let session_id = requested_session_id(&create_req).to_string();
-    server_respond_create(&mut server_write, &create_req, &session_id).await;
     let _session = timeout(TIMEOUT, create_handle).await.unwrap().unwrap();
 }
 

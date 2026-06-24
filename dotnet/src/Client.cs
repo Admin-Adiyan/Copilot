@@ -938,10 +938,6 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                 transformCallbacks,
                 hasHooks,
                 "CopilotClient.CreateSessionAsync");
-            if (config.OnMcpAuthRequest is not null)
-            {
-                await session.Rpc.EventLog.RegisterInterestAsync("mcp.oauth_required", cancellationToken);
-            }
         }
         try
         {
@@ -1055,8 +1051,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                     $"session.create returned sessionId {response.SessionId} but the caller requested {localSessionId}.");
             }
 
-            // Local IDs registered before create; server-assigned IDs can only register now.
-            if (localSessionId is null && config.OnMcpAuthRequest is not null)
+            if (config.OnMcpAuthRequest is not null)
             {
                 await session.Rpc.EventLog.RegisterInterestAsync("mcp.oauth_required", cancellationToken);
             }

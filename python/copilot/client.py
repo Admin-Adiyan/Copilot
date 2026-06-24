@@ -2145,11 +2145,6 @@ class CopilotClient:
         if local_session_id is not None:
             session = _initialize_session(local_session_id)
             registered_session_id = local_session_id
-            if on_mcp_auth_request is not None:
-                await self._client.request(
-                    "session.eventLog.registerInterest",
-                    {"sessionId": local_session_id, "eventType": "mcp.oauth_required"},
-                )
 
         try:
             rpc_start = time.perf_counter()
@@ -2189,8 +2184,7 @@ class CopilotClient:
                     f"session.create returned sessionId {response.get('sessionId')} "
                     f"but the caller requested {local_session_id}"
                 )
-            # Local IDs registered before create; server-assigned IDs can only register now.
-            if local_session_id is None and on_mcp_auth_request is not None:
+            if on_mcp_auth_request is not None:
                 await self._client.request(
                     "session.eventLog.registerInterest",
                     {"sessionId": session.session_id, "eventType": "mcp.oauth_required"},

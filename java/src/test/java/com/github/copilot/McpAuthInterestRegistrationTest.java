@@ -85,9 +85,9 @@ class McpAuthInterestRegistrationTest {
             }
 
             List<RpcRequest> requests = server.requests();
-            assertEquals("session.eventLog.registerInterest", requests.get(0).method());
-            assertEquals("mcp.oauth_required", requests.get(0).params().path("eventType").asText());
-            assertEquals("session.create", requests.get(1).method());
+            assertEquals("session.create", requests.get(0).method());
+            assertEquals("session.eventLog.registerInterest", requests.get(1).method());
+            assertEquals("mcp.oauth_required", requests.get(1).params().path("eventType").asText());
         }
     }
 

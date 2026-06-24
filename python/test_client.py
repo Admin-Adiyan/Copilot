@@ -171,11 +171,11 @@ class TestCreateSessionConfig:
                 on_mcp_auth_request=lambda request: {"kind": "cancelled"},
             )
 
-            interest_method, interest_payload = captured[0]
-            create_method, create_payload = captured[1]
+            create_method, create_payload = captured[0]
+            interest_method, interest_payload = captured[1]
+            assert create_method == "session.create"
             assert interest_method == "session.eventLog.registerInterest"
             assert interest_payload["eventType"] == "mcp.oauth_required"
-            assert create_method == "session.create"
             assert interest_payload["sessionId"] == create_payload["sessionId"]
         finally:
             await client.force_stop()

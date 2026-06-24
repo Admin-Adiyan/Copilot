@@ -565,7 +565,6 @@ public final class CopilotClient implements AutoCloseable {
 
             String[] registeredIdHolder = new String[1];
             CopilotSession[] preRegisteredSessionHolder = new CopilotSession[1];
-            CompletableFuture<?> preCreateInterest = CompletableFuture.completedFuture(null);
 
             // Pre-register non-cloud sessions BEFORE issuing the RPC so any
             // session-scoped requests the CLI emits during session.create
@@ -573,10 +572,6 @@ public final class CopilotClient implements AutoCloseable {
             if (localSessionId != null) {
                 preRegisteredSessionHolder[0] = initializeSession.apply(localSessionId);
                 registeredIdHolder[0] = localSessionId;
-                if (config.getOnMcpAuthRequest() != null) {
-                    preCreateInterest = preRegisteredSessionHolder[0].getRpc().eventLog.registerInterest(
-                            new SessionEventLogRegisterInterestParams(localSessionId, "mcp.oauth_required"));
-                }
             }
 
             var request = SessionRequestBuilder.buildCreateRequest(config, localSessionId);
@@ -626,9 +621,7 @@ public final class CopilotClient implements AutoCloseable {
             }
 
             long rpcNanos = System.nanoTime();
-            return preCreateInterest
-                    .thenCompose(
-                            ignored -> connection.rpc.invoke("session.create", request, CreateSessionResponse.class))
+            return connection.rpc.invoke("session.create", request, CreateSessionResponse.class)
                     .thenCompose(response -> {
                         String returnedId = response.sessionId();
                         LoggingHelpers.logTiming(LOG, Level.FINE,
@@ -646,14 +639,10 @@ public final class CopilotClient implements AutoCloseable {
                                 ? preRegisteredSessionHolder[0]
                                 : initializeSession.apply(returnedId);
                         registeredIdHolder[0] = returnedId;
-                        // Local IDs registered before create; server-assigned IDs can only register
-                        // now.
                         CompletableFuture<?> interest = config.getOnMcpAuthRequest() != null
-                                && preRegisteredSessionHolder[0] == null
-                                        ? session.getRpc().eventLog
-                                                .registerInterest(new SessionEventLogRegisterInterestParams(returnedId,
-                                                        "mcp.oauth_required"))
-                                        : CompletableFuture.completedFuture(null);
+                                ? session.getRpc().eventLog.registerInterest(
+                                        new SessionEventLogRegisterInterestParams(returnedId, "mcp.oauth_required"))
+                                : CompletableFuture.completedFuture(null);
                         session.setWorkspacePath(response.workspacePath());
                         session.setCapabilities(response.capabilities());
                         session.setOpenCanvases(response.openCanvases());
