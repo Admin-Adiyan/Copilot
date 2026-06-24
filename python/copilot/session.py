@@ -40,8 +40,8 @@ from .generated.rpc import (
     HandlePendingToolCallRequest,
     LogRequest,
     MCPOauthHandlePendingRequest,
-    MCPOauthPendingRequestResponseCancelled,
-    MCPOauthPendingRequestResponseToken,
+    MCPOauthPendingRequestResponse,
+    MCPOauthPendingRequestResponseKind,
     ModelSwitchToRequest,
     PermissionDecision,
     PermissionDecisionApproveOnce,
@@ -1981,14 +1981,17 @@ class CopilotSession:
             )
 
             if result and result.get("kind", "token") == "token":
-                rpc_result = MCPOauthPendingRequestResponseToken(
+                rpc_result = MCPOauthPendingRequestResponse(
+                    kind=MCPOauthPendingRequestResponseKind.TOKEN,
                     access_token=result["accessToken"],
                     expires_in=result.get("expiresIn"),
                     refresh_token=result.get("refreshToken"),
                     token_type=result.get("tokenType"),
                 )
             else:
-                rpc_result = MCPOauthPendingRequestResponseCancelled()
+                rpc_result = MCPOauthPendingRequestResponse(
+                    kind=MCPOauthPendingRequestResponseKind.CANCELLED
+                )
             await self.rpc.mcp.oauth.handle_pending_request(
                 MCPOauthHandlePendingRequest(
                     request_id=request_id,
@@ -2000,7 +2003,9 @@ class CopilotSession:
                 await self.rpc.mcp.oauth.handle_pending_request(
                     MCPOauthHandlePendingRequest(
                         request_id=request_id,
-                        result=MCPOauthPendingRequestResponseCancelled(),
+                        result=MCPOauthPendingRequestResponse(
+                            kind=MCPOauthPendingRequestResponseKind.CANCELLED
+                        ),
                     )
                 )
             except (JsonRpcError, ProcessExitedError, OSError):

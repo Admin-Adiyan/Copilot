@@ -850,7 +850,7 @@ func (c *Client) CreateSession(ctx context.Context, config *SessionConfig) (*Ses
 		session = s
 		registeredSessionID = localSessionID
 		if config.OnMCPAuthRequest != nil {
-			if _, err := c.client.Request("session.eventLog.registerInterest", map[string]any{
+			if _, err := c.client.Request(ctx, "session.eventLog.registerInterest", map[string]any{
 				"sessionId": localSessionID,
 				"eventType": "mcp.oauth_required",
 			}); err != nil {
@@ -920,7 +920,7 @@ func (c *Client) CreateSession(ctx context.Context, config *SessionConfig) (*Ses
 	}
 	// Local IDs registered before create; server-assigned IDs can only register now.
 	if localSessionID == "" && config.OnMCPAuthRequest != nil {
-		if _, err := c.client.Request("session.eventLog.registerInterest", map[string]any{
+		if _, err := c.client.Request(ctx, "session.eventLog.registerInterest", map[string]any{
 			"sessionId": session.SessionID,
 			"eventType": "mcp.oauth_required",
 		}); err != nil {
@@ -1128,7 +1128,7 @@ func (c *Client) ResumeSessionWithOptions(ctx context.Context, sessionID string,
 	c.sessions[sessionID] = session
 	c.sessionsMux.Unlock()
 	if config.OnMCPAuthRequest != nil {
-		if _, err := c.client.Request("session.eventLog.registerInterest", map[string]any{
+		if _, err := c.client.Request(ctx, "session.eventLog.registerInterest", map[string]any{
 			"sessionId": sessionID,
 			"eventType": "mcp.oauth_required",
 		}); err != nil {

@@ -31,7 +31,7 @@ from copilot.client import (
 from copilot.session import PermissionHandler
 from copilot.session_events import (
     McpOauthRequiredData,
-    McpOauthRequiredWwwAuthenticateParams,
+    McpOauthWWWAuthenticateParams,
     SessionEvent,
     SessionEventType,
 )
@@ -367,7 +367,7 @@ class TestCreateSessionConfig:
                         request_id="oauth-request",
                         server_name="oauth-server",
                         server_url="https://example.com/mcp",
-                        www_authenticate_params=McpOauthRequiredWwwAuthenticateParams(
+                        www_authenticate_params=McpOauthWWWAuthenticateParams(
                             resource_metadata_url="https://example.com/.well-known/oauth-protected-resource"
                         ),
                         resource_metadata='{"resource":"https://example.com/mcp"}',

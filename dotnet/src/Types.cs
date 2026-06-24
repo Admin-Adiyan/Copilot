@@ -1142,7 +1142,7 @@ public sealed class McpAuthContext
     public string ServerUrl { get; set; } = string.Empty;
 
     /// <summary>Parsed WWW-Authenticate parameters from the MCP server, if available.</summary>
-    public McpOauthRequiredWwwAuthenticateParams? WwwAuthenticateParams { get; set; }
+    public McpOauthWWWAuthenticateParams? WwwAuthenticateParams { get; set; }
 
     /// <summary>Raw RFC 9728 protected-resource metadata JSON fetched by the runtime, if available.</summary>
     public string? ResourceMetadata { get; set; }

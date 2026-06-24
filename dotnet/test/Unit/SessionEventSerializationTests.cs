@@ -158,7 +158,7 @@ public class SessionEventSerializationTests
                         GrantType = "client_credentials",
                         PublicClient = false,
                     },
-                    WwwAuthenticateParams = new McpOauthRequiredWwwAuthenticateParams
+                    WwwAuthenticateParams = new McpOauthWWWAuthenticateParams
                     {
                         ResourceMetadataUrl = "https://example.com/.well-known/oauth-protected-resource",
                     },

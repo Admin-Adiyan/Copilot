@@ -24,9 +24,7 @@ use crate::generated::api_types::{
     McpOauthPendingRequestResponseTokenKind, PermissionDecision, PermissionDecisionApproveOnce,
     PermissionDecisionReject, PermissionDecisionUserNotAvailable,
 };
-use crate::session_events::{
-    McpOauthRequiredStaticClientConfig, McpOauthRequiredWwwAuthenticateParams,
-};
+use crate::session_events::{McpOauthRequiredStaticClientConfig, McpOauthWWWAuthenticateParams};
 use crate::types::{
     ElicitationRequest, ElicitationResult, ExitPlanModeData, PermissionRequestData, RequestId,
     SessionId,
@@ -172,7 +170,7 @@ pub struct McpAuthRequest {
     /// URL of the MCP server that requires OAuth.
     pub server_url: String,
     /// Parsed WWW-Authenticate parameters from the MCP server, if available.
-    pub www_authenticate_params: Option<McpOauthRequiredWwwAuthenticateParams>,
+    pub www_authenticate_params: Option<McpOauthWWWAuthenticateParams>,
     /// Raw RFC 9728 protected-resource metadata JSON fetched by the runtime, if available.
     pub resource_metadata: Option<String>,
     /// Static OAuth client configuration, if the server specifies one.
