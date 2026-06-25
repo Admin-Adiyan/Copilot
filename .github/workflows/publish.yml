@@ -40,7 +40,7 @@ jobs:
       run:
         working-directory: ./nodejs
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7.0.0
       - uses: actions/setup-node@v6
         with:
           node-version: "22.x"
@@ -85,7 +85,7 @@ jobs:
       run:
         working-directory: ./nodejs
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7.0.0
       - uses: actions/setup-node@v6
         with:
           node-version: "22.x"
@@ -118,7 +118,7 @@ jobs:
       run:
         working-directory: ./dotnet
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7.0.0
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: "8.0.x"
@@ -151,7 +151,7 @@ jobs:
       run:
         working-directory: ./python
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7.0.0
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -177,7 +177,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7.0.0
       - name: Create GitHub Release
         if: github.event.inputs.dist-tag == 'latest'
         run: |
